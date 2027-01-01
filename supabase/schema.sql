@@ -1,8 +1,3 @@
--- ==============================================================================
--- Golden Hour Scam Response Agent - Supabase PostgreSQL Schema
--- Jalankan file ini di Supabase Dashboard -> SQL Editor -> New Query
--- ==============================================================================
-
 create extension if not exists "pgcrypto";
 
 -- 1. Buku Catatan Penipu (Scam Registry)
@@ -98,9 +93,8 @@ alter table public.cases enable row level security;
 alter table public.dispatch_logs enable row level security;
 alter table public.audit_events enable row level security;
 
--- ==============================================================================
--- Data Awal (Seed) Buku Catatan Penipu - DATA FIKTIF UNTUK DEMO / PENGUJIAN
--- ==============================================================================
+
+-- Data Awal Buku Catatan Penipu - DATA FIKTIF DEMO
 insert into public.scam_registry (
   entity_type, identifier, normalized_identifier, bank_name, alias_name,
   category, report_count, total_reported_loss, verified_level, notes

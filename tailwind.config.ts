@@ -1,7 +1,5 @@
 import type { Config } from "tailwindcss";
 
-// Golden Hour: tenang, tegas, mudah dibaca saat panik.
-// Latar sage-abu pucat, tinta hijau-hitam, merah untuk bahaya, emas untuk waktu yang tersisa.
 const config: Config = {
   content: ["./src/components/**/*.{ts,tsx}", "./src/app/**/*.{ts,tsx}"],
   theme: {

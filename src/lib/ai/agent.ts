@@ -49,10 +49,6 @@ function extractJsonObject(raw: string): Record<string, unknown> {
   }
 }
 
-/**
- * Fallback heuristik deterministik jika GEMINI_API_KEY & GROQ_API_KEY belum diisi.
- * Tetap anti-ngarang: kalau nominal/rekening tidak tertulis, dikosongkan dan masuk uncertainFields!
- */
 function heuristicExtract(text: string, evidenceCount: number): ExtractedScamData {
   const lower = text.toLowerCase();
   const { date, time } = todayJakarta();
