@@ -12,6 +12,7 @@ import {
   Plus,
   Search,
 } from "lucide-react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   formatDateTimeID,
   formatRupiah,
@@ -37,6 +38,7 @@ export default function RiwayatPage() {
   const [query, setQuery] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ScamCaseRecord | null>(null);
 
   useEffect(() => {
     fetch("/api/cases")
@@ -52,15 +54,16 @@ export default function RiwayatPage() {
   }, []);
 
   async function removeCase(item: ScamCaseRecord) {
-    if (!window.confirm(`Hapus kasus ${item.ticket_number} secara permanen? Data tidak bisa dikembalikan.`)) return;
     setDeletingId(item.id);
     try {
       const res = await fetch(`/api/cases/${item.id}`, { method: "DELETE" });
       const json = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(json.error || "Gagal menghapus kasus.");
       setCases((prev) => prev.filter((c) => c.id !== item.id));
+      setPendingDelete(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menghapus kasus.");
+      setPendingDelete(null);
     } finally {
       setDeletingId(null);
     }
@@ -263,7 +266,7 @@ export default function RiwayatPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => removeCase(item)}
+                  onClick={() => setPendingDelete(item)}
                   disabled={deletingId === item.id}
                   className="btn-press mt-2 inline-flex h-11 w-full items-center justify-center rounded-lg border border-signal-border text-sm font-medium text-signal hover:bg-signal-soft disabled:opacity-50"
                 >
@@ -274,6 +277,19 @@ export default function RiwayatPage() {
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title={`Hapus kasus ${pendingDelete?.ticket_number ?? ""}?`}
+        description="Data kasus, log pengiriman, dan riwayat audit yang terkait akan dihapus secara permanen dan tidak bisa dikembalikan."
+        confirmLabel="Hapus permanen"
+        cancelLabel="Batal"
+        loading={Boolean(pendingDelete && deletingId === pendingDelete.id)}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) void removeCase(pendingDelete);
+        }}
+      />
     </div>
   );
 }
