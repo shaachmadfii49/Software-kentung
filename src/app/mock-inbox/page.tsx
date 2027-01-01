@@ -26,7 +26,6 @@ const TABS: Array<{
   { key: "bank", label: "Bank", icon: Landmark },
   { key: "iasc", label: "IASC / OJK", icon: Building2 },
   { key: "komdigi", label: "Komdigi", icon: GlobeLock },
-  { key: "telegram", label: "Telegram", icon: HeartHandshake },
 ];
 
 export default function MockInboxPage() {
@@ -63,10 +62,10 @@ export default function MockInboxPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-ink">
-            Inbox instansi &amp; log Telegram
+            Inbox instansi
           </h1>
           <p className="text-sm text-ink-secondary mt-1">
-            Lihat pengiriman ke endpoint simulasi bank, IASC/OJK, Komdigi, dan Telegram keluarga setelah pelapor menyetujui.
+            Lihat pengiriman ke endpoint simulasi bank, IASC/OJK, dan Komdigi setelah pelapor menyetujui.
           </p>
         </div>
         <button
@@ -132,11 +131,7 @@ export default function MockInboxPage() {
                     {log.recipient_name}
                   </div>
                   <div className="text-xs font-mono text-ink-muted">
-                    {log.delivery_mode === "telegram_live"
-                      ? "Telegram live"
-                      : log.delivery_mode === "telegram_simulated"
-                        ? "Telegram simulasi"
-                        : "Mock endpoint"}
+                    Mock endpoint
                   </div>
                 </div>
                 <span

@@ -1,12 +1,11 @@
-import { getServerConfig } from "@/lib/config";
 import { addDispatchLog } from "@/lib/db/store";
-import { formatDateTimeID, formatRupiah, generateReferenceCode } from "@/lib/format";
+import { generateReferenceCode } from "@/lib/format";
 import type { ChannelSelection, DispatchLogRecord, ScamCaseRecord } from "@/types/scam";
 
 /**
  * SISTEM BIASA (TUKANG POS DETERMINISTIK - TANPA AI):
  * Hanya boleh dipanggil SETELAH manusia menekan tombol "SETUJU & KIRIM SEKARANG".
- * Mengirim ke endpoint mock Bank / IASC / Komdigi + Telegram Bot API asli jika dikonfigurasi.
+ * Mengirim ke endpoint mock Bank / IASC / Komdigi.
  */
 async function postToMockAgency(
   channel: "bank" | "iasc" | "komdigi",
@@ -67,98 +66,6 @@ async function postToMockAgency(
   });
 }
 
-async function sendTelegramFamilyAlert(record: ScamCaseRecord): Promise<DispatchLogRecord> {
-  const cfg = getServerConfig();
-  const chatId = record.family_telegram_chat_id?.trim() || cfg.telegramChatId;
-  const recipientName = record.family_contact_name?.trim() || "Kontak Keluarga / Teman Dekat";
-  const log = (
-    entry: Pick<
-      DispatchLogRecord,
-      "delivery_mode" | "status" | "reference_number" | "payload" | "response_summary"
-    >
-  ) =>
-    addDispatchLog({
-      case_id: record.id,
-      ticket_number: record.ticket_number,
-      channel: "telegram",
-      recipient_name: recipientName,
-      ...entry,
-    });
-
-  const message = [
-    `🚨 *DARURAT PENIPUAN DIGITAL — ${record.ticket_number}*`,
-    ``,
-    `Pelapor: ${record.victim_name || "Pengguna Golden Hour"}`,
-    `Status Risiko: *${record.risk_assessment.level}* (${record.risk_assessment.score}/100)`,
-    `Nominal: *${formatRupiah(record.extracted_data.amount)}*`,
-    `Rekening Terduga Penipu: ${record.extracted_data.bankName || "-"} \`${record.extracted_data.accountNumber || "-"}\` a.n. ${record.extracted_data.accountHolder || "-"}`,
-    record.extracted_data.phishingUrl
-      ? `Link Palsu: ${record.extracted_data.phishingUrl}`
-      : null,
-    ``,
-    `Mohon segera hubungi ${record.victim_name || "dia"} untuk mendampingi agar tidak panik dan jangan sampai mengirim uang lagi / percaya jasa uang balik berbayar.`,
-    `Waktu persetujuan: ${formatDateTimeID(record.approved_at)}`,
-  ]
-    .filter((line) => line !== null)
-    .join("\n");
-
-  if (cfg.telegramBotToken && chatId) {
-    try {
-      const tgRes = await fetch(
-        `https://api.telegram.org/bot${cfg.telegramBotToken}/sendMessage`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: "Markdown" }),
-          signal: AbortSignal.timeout(8000),
-        }
-      );
-
-      const tgJson = (await tgRes.json()) as {
-        ok?: boolean;
-        result?: { message_id?: number };
-        description?: string;
-      };
-
-      if (tgRes.ok && tgJson.ok) {
-        return log({
-          delivery_mode: "telegram_live",
-          status: "sent",
-          reference_number: `TG-${tgJson.result?.message_id ?? Date.now()}`,
-          payload: { chatId, message },
-          response_summary: `Pesan darurat NYATA terkirim ke Telegram (${recipientName}). Message ID: ${tgJson.result?.message_id}.`,
-        });
-      }
-
-      return log({
-        delivery_mode: "telegram_live",
-        status: "failed",
-        reference_number: generateReferenceCode("TG-ERR"),
-        payload: { chatId, error: tgJson.description || `HTTP ${tgRes.status}` },
-        response_summary: `Gagal mengirim Telegram nyata: ${tgJson.description || `HTTP ${tgRes.status}`}. Periksa TELEGRAM_BOT_TOKEN & chat_id.`,
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Koneksi Telegram gagal";
-      return log({
-        delivery_mode: "telegram_live",
-        status: "failed",
-        reference_number: generateReferenceCode("TG-ERR"),
-        payload: { chatId, error: msg },
-        response_summary: `Gagal terhubung ke Telegram Bot API: ${msg}`,
-      });
-    }
-  }
-
-  // Simulasi Telegram jika env belum diisi
-  return log({
-    delivery_mode: "telegram_simulated",
-    status: "sent",
-    reference_number: generateReferenceCode("TG-SIM"),
-    payload: { chatId: chatId || "(belum diisi)", message },
-    response_summary: `Simulasi Telegram berhasil (isi TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID di .env.local untuk kirim nyata ke HP keluarga).`,
-  });
-}
-
 export async function dispatchApprovedCase(
   record: ScamCaseRecord,
   channels: ChannelSelection,
@@ -168,6 +75,5 @@ export async function dispatchApprovedCase(
   if (channels.bank) tasks.push(postToMockAgency("bank", record, originUrl));
   if (channels.iasc) tasks.push(postToMockAgency("iasc", record, originUrl));
   if (channels.komdigi) tasks.push(postToMockAgency("komdigi", record, originUrl));
-  if (channels.telegram) tasks.push(sendTelegramFamilyAlert(record));
   return Promise.all(tasks);
 }

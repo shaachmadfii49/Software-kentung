@@ -12,7 +12,6 @@ const ReviseSchema = z.object({
   victimName: z.string().optional(),
   victimContact: z.string().optional(),
   familyContactName: z.string().optional(),
-  familyTelegramChatId: z.string().optional(),
   clarificationAnswers: z.record(z.string()).optional(),
   extractedData: z
     .object({
@@ -35,7 +34,6 @@ const ReviseSchema = z.object({
       bank: z.boolean(),
       iasc: z.boolean(),
       komdigi: z.boolean(),
-      telegram: z.boolean(),
     })
     .optional(),
 });
@@ -119,7 +117,6 @@ export async function POST(
       victim_name: nextVictimName,
       victim_contact: nextVictimContact,
       family_contact_name: input.familyContactName ?? existing.family_contact_name,
-      family_telegram_chat_id: input.familyTelegramChatId ?? existing.family_telegram_chat_id,
       extracted_data: nextData,
       clarification_answers: mergedAnswers,
       clarification_questions: [],

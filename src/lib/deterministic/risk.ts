@@ -8,9 +8,7 @@ import type {
 } from "@/types/scam";
 
 /**
- * SISTEM BIASA (KALKULATOR DETERMINISTIK - TANPA AI):
- * Menghitung skor bahaya 0-100 dan status Golden Hour berdasarkan rumus transparan
- * sehingga AI tidak pernah mengarang tingkat urgensi.
+ * SISTEM KALKULATOR DETERMINISTIK
  */
 export function calculateRiskAssessment(
   data: ExtractedScamData,
@@ -144,7 +142,7 @@ export function calculateRiskAssessment(
     });
   }
 
-  // Kualitas bukti (hanya catatan, tidak menurunkan urgensi drastis)
+  // Kualitas bukti
   if (data.clarityScore < 0.7) {
     addFactor({
       code: "CLARITY_CHECK",

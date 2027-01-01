@@ -13,7 +13,6 @@ const ApproveSchema = z.object({
     bank: z.boolean(),
     iasc: z.boolean(),
     komdigi: z.boolean(),
-    telegram: z.boolean(),
   }),
 });
 

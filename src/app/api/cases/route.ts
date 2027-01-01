@@ -21,7 +21,6 @@ const AnalyzeRequestSchema = z.object({
   victimName: z.string().default(""),
   victimContact: z.string().default(""),
   familyContactName: z.string().default(""),
-  familyTelegramChatId: z.string().default(""),
   evidenceFiles: z
     .array(
       z.object({
@@ -91,7 +90,6 @@ export async function POST(req: Request) {
       victim_name: input.victimName,
       victim_contact: input.victimContact,
       family_contact_name: input.familyContactName,
-      family_telegram_chat_id: input.familyTelegramChatId,
       extracted_data: extractedData,
       task_plan: taskPlan,
       clarification_questions: clarificationQuestions,
@@ -104,7 +102,6 @@ export async function POST(req: Request) {
         bank: true,
         iasc: true,
         komdigi: Boolean(extractedData.phishingUrl),
-        telegram: true,
       },
       recovery_checklist: buildDefaultRecoveryChecklist(extractedData),
       approved_at: null,

@@ -8,9 +8,7 @@ import {
 import type { ExtractedScamData, RegistryMatch } from "@/types/scam";
 
 /**
- * SISTEM BIASA (DETERMINISTIK - TANPA AI):
- * Mencocokkan nomor rekening, nomor HP penipu, dan domain link palsu
- * langsung ke Buku Catatan Penipu (Supabase PostgreSQL / store lokal).
+ * SISTEM DETERMINISTIK
  */
 export async function checkScamRegistry(
   data: Pick<ExtractedScamData, "accountNumber" | "scammerPhone" | "phishingUrl">

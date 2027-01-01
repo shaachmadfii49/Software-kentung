@@ -2,8 +2,8 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { formatDateID, formatDateTimeID, formatRupiah, safeAscii } from "@/lib/format";
 import type { DispatchLogRecord, ScamCaseRecord } from "@/types/scam";
 
-const PAGE_W = 595.28; // A4 width
-const PAGE_H = 841.89; // A4 height
+const PAGE_W = 595.28;
+const PAGE_H = 841.89;
 const MARGIN = 44;
 const CONTENT_W = PAGE_W - MARGIN * 2;
 
@@ -48,9 +48,7 @@ function wrapText(text: string, font: PDFFont, fontSize: number, maxWidth: numbe
 }
 
 /**
- * SISTEM BIASA (PDF GENERATOR DETERMINISTIK - TANPA AI):
- * Menggunakan pdf-lib untuk menyusun Surat Laporan Pengaduan resmi (A4)
- * yang bersih, akurat, dan siap dikirim atau diunduh.
+ * SISTEM PDF GENERATOR DETERMINISTIK
  */
 export async function generateIncidentReportPdf(
   record: ScamCaseRecord,
@@ -291,9 +289,7 @@ export async function generateIncidentReportPdf(
     ["Kontak Pelapor", record.victim_contact || "Tidak dicantumkan"],
     [
       "Kontak Keluarga / Darurat",
-      record.family_contact_name
-        ? `${record.family_contact_name}${record.family_telegram_chat_id ? ` (Telegram ID: ${record.family_telegram_chat_id})` : ""}`
-        : "Belum diatur",
+      record.family_contact_name || "Belum diatur",
     ],
     ["Waktu Dibuat", formatDateTimeID(record.created_at)],
   ]);
@@ -392,7 +388,6 @@ export async function generateIncidentReportPdf(
     record.selected_channels.bank ? "Unit Anti-Fraud Bank Tujuan (Simulasi Mock Endpoint)" : null,
     record.selected_channels.iasc ? "Indonesia Anti-Scam Centre / IASC OJK (Simulasi Mock Endpoint)" : null,
     record.selected_channels.komdigi ? "Aduan Konten / Phishing Komdigi (Simulasi Mock Endpoint)" : null,
-    record.selected_channels.telegram ? "Kontak Keluarga / Teman Dekat (Telegram Bot API)" : null,
   ]
     .filter(Boolean)
     .join("\n");

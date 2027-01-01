@@ -2,7 +2,7 @@
   "name": "golden-hour-scam-agent",
   "version": "1.0.0",
   "private": true,
-  "description": "Agen Tanggap Darurat Penipuan Digital (Golden Hour Scam Response Agent) - Next.js + Gemini Flash + Supabase + pdf-lib + Telegram Bot API",
+  "description": "Agen Tanggap Darurat Penipuan Digital (Golden Hour Scam Response Agent) - Next.js + Gemini Flash + Supabase + pdf-lib",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

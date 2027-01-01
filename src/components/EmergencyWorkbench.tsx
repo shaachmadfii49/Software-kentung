@@ -156,7 +156,6 @@ export function EmergencyWorkbench({
   const [victimName, setVictimName] = useState("");
   const [victimContact, setVictimContact] = useState("");
   const [familyContactName, setFamilyContactName] = useState("");
-  const [familyTelegramChatId, setFamilyTelegramChatId] = useState("");
   const [uploads, setUploads] = useState<EvidenceUploadInput[]>([]);
   const [dragActive, setDragActive] = useState(false);
   const [selectedDemoId, setSelectedDemoId] = useState<string | null>(null);
@@ -172,13 +171,11 @@ export function EmergencyWorkbench({
   const [editVictimName, setEditVictimName] = useState("");
   const [editVictimContact, setEditVictimContact] = useState("");
   const [editFamilyName, setEditFamilyName] = useState("");
-  const [editFamilyChatId, setEditFamilyChatId] = useState("");
   const [clarifyAnswers, setClarifyAnswers] = useState<Record<string, string>>({});
   const [channels, setChannels] = useState<ChannelSelection>({
     bank: true,
     iasc: true,
     komdigi: false,
-    telegram: true,
   });
 
   const [analyzing, setAnalyzing] = useState(false);
@@ -220,7 +217,6 @@ export function EmergencyWorkbench({
     setEditVictimName(record.victim_name);
     setEditVictimContact(record.victim_contact);
     setEditFamilyName(record.family_contact_name);
-    setEditFamilyChatId(record.family_telegram_chat_id);
     setClarifyAnswers(record.clarification_answers || {});
     setChannels(record.selected_channels);
     setConfirmChecked(false);
@@ -287,7 +283,6 @@ export function EmergencyWorkbench({
           victimName,
           victimContact,
           familyContactName,
-          familyTelegramChatId,
           evidenceFiles: uploads,
         }),
       });
@@ -319,7 +314,6 @@ export function EmergencyWorkbench({
         victimName: editVictimName,
         victimContact: editVictimContact,
         familyContactName: editFamilyName,
-        familyTelegramChatId: editFamilyChatId,
         clarificationAnswers: clarifyAnswers,
         extractedData: fromClarification
           ? undefined
@@ -489,8 +483,7 @@ export function EmergencyWorkbench({
     (JSON.stringify(editData) !== JSON.stringify(activeCase.extracted_data) ||
       editVictimName !== activeCase.victim_name ||
       editVictimContact !== activeCase.victim_contact ||
-      editFamilyName !== activeCase.family_contact_name ||
-      editFamilyChatId !== activeCase.family_telegram_chat_id);
+      editFamilyName !== activeCase.family_contact_name);
   const continueHint = clarifying
     ? "Jawab klarifikasi AI dulu sebelum lanjut."
     : dirty
@@ -965,15 +958,6 @@ export function EmergencyWorkbench({
                         className={inputClass}
                       />
                     </Field>
-                    <Field label="Telegram Chat ID keluarga (opsional)">
-                      <input
-                        type="text"
-                        value={familyTelegramChatId}
-                        onChange={(e) => setFamilyTelegramChatId(e.target.value)}
-                        placeholder="Gunakan default dari .env"
-                        className={`${inputClass} font-mono`}
-                      />
-                    </Field>
                   </div>
                 </details>
 
@@ -1366,15 +1350,6 @@ export function EmergencyWorkbench({
                               className={inputClass}
                             />
                           </Field>
-                          <Field label="Telegram Chat ID keluarga">
-                            <input
-                              type="text"
-                              value={editFamilyChatId}
-                              onChange={(e) => setEditFamilyChatId(e.target.value)}
-                              placeholder="Opsional (default .env)"
-                              className={`${inputClass} font-mono`}
-                            />
-                          </Field>
                         </div>
                       </details>
 
@@ -1501,14 +1476,6 @@ export function EmergencyWorkbench({
                             ? "Disarankan karena tautan palsu terdeteksi"
                             : "Opsional tanpa tautan phishing",
                           icon: GlobeLock,
-                        },
-                        {
-                          key: "telegram" as const,
-                          label: "Telegram keluarga",
-                          sub: editFamilyName
-                            ? `Pesan darurat untuk ${editFamilyName} via Telegram Bot API`
-                            : "Pesan darurat via Telegram Bot API",
-                          icon: HeartHandshake,
                         },
                       ].map(({ key, label, sub, icon: Icon }) => (
                         <label
@@ -1695,11 +1662,7 @@ export function EmergencyWorkbench({
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-sm text-ink">{log.recipient_name}</span>
                       <span className="text-xs font-mono text-ink-muted">
-                        {log.delivery_mode === "telegram_live"
-                          ? "Telegram live"
-                          : log.delivery_mode === "telegram_simulated"
-                            ? "Telegram simulasi"
-                            : "Mock endpoint"}
+                        Mock endpoint
                       </span>
                     </div>
                     <div className="flex items-center gap-2 font-mono text-xs text-ink-muted">

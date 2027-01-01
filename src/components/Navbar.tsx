@@ -77,7 +77,7 @@ export function Navbar() {
           className="hidden xl:flex items-center gap-2 text-xs text-ink-muted shrink-0 font-mono"
           title={
             health
-              ? `AI: ${health.activeAiLabel}\nDB: ${health.storageLabel}\nTelegram: ${health.telegramLabel}`
+              ? `AI: ${health.activeAiLabel}\nDB: ${health.storageLabel}`
               : "Memeriksa status integrasi"
           }
         >

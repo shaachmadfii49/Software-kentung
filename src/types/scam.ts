@@ -8,7 +8,7 @@ export type RiskLevel = "KRITIS" | "TINGGI" | "SEDANG" | "RENDAH";
 
 export type ActorType = "ai_agent" | "system" | "human";
 
-export type DispatchChannel = "bank" | "iasc" | "komdigi" | "telegram";
+export type DispatchChannel = "bank" | "iasc" | "komdigi";
 
 export interface EvidenceFileMeta {
   id: string;
@@ -103,7 +103,6 @@ export interface ChannelSelection {
   bank: boolean;
   iasc: boolean;
   komdigi: boolean;
-  telegram: boolean;
 }
 
 export interface RecoveryChecklistItem {
@@ -120,7 +119,7 @@ export interface DispatchLogRecord {
   ticket_number: string;
   channel: DispatchChannel;
   recipient_name: string;
-  delivery_mode: "mock_endpoint" | "telegram_live" | "telegram_simulated";
+  delivery_mode: "mock_endpoint";
   status: "sent" | "failed" | "skipped";
   reference_number: string;
   payload: Record<string, unknown>;
@@ -146,7 +145,6 @@ export interface ScamCaseRecord {
   victim_name: string;
   victim_contact: string;
   family_contact_name: string;
-  family_telegram_chat_id: string;
   extracted_data: ExtractedScamData;
   task_plan: TaskPlanItem[];
   clarification_questions: ClarificationQuestion[];
@@ -174,8 +172,6 @@ export interface CaseBundle {
 export interface SystemHealthStatus {
   geminiConfigured: boolean;
   supabaseConfigured: boolean;
-  telegramConfigured: boolean;
   activeAiLabel: string;
   storageLabel: string;
-  telegramLabel: string;
 }
