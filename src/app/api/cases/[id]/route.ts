@@ -28,13 +28,6 @@ export async function DELETE(
     if (!bundle) {
       return NextResponse.json({ error: "Kasus tidak ditemukan." }, { status: 404 });
     }
-    // Hanya kasus yang dibatalkan yang boleh dihapus; laporan terkirim tetap tersimpan.
-    if (bundle.caseRecord.status !== "CANCELLED") {
-      return NextResponse.json(
-        { error: "Hanya kasus yang dibatalkan yang bisa dihapus." },
-        { status: 409 }
-      );
-    }
     await deleteCase(id);
     return NextResponse.json({ ok: true });
   } catch (err) {

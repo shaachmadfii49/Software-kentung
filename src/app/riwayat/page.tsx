@@ -261,16 +261,14 @@ export default function RiwayatPage() {
                     <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
                   </Link>
                 </div>
-                {item.status === "CANCELLED" && (
-                  <button
-                    type="button"
-                    onClick={() => removeCase(item)}
-                    disabled={deletingId === item.id}
-                    className="btn-press mt-2 inline-flex h-11 w-full items-center justify-center rounded-lg border border-signal-border text-sm font-medium text-signal hover:bg-signal-soft disabled:opacity-50"
-                  >
-                    {deletingId === item.id ? "Menghapus..." : "Hapus permanen"}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => removeCase(item)}
+                  disabled={deletingId === item.id}
+                  className="btn-press mt-2 inline-flex h-11 w-full items-center justify-center rounded-lg border border-signal-border text-sm font-medium text-signal hover:bg-signal-soft disabled:opacity-50"
+                >
+                  {deletingId === item.id ? "Menghapus..." : "Hapus permanen"}
+                </button>
               </article>
             );
           })}
