@@ -4,7 +4,7 @@
 
 Dibangun sesuai arsitektur **3 Peran**:
 1. **AI Agent (`@google/genai` Gemini Flash)** — Membaca cerita panik & foto bukti (OCR/Vision), menyusun daftar kerja, berhenti & bertanya jika foto buram (anti-ngarang), dan merapikan isi surat laporan.
-2. **Sistem Biasa / Deterministik (Non-AI)** — Menghitung skor bahaya & countdown Golden Hour (`0–100`), mencocokkan nomor rekening/HP/domain palsu di **Supabase PostgreSQL** (`scam_registry`), menyusun file **PDF A4 resmi** dengan **`pdf-lib`**, serta mengantar laporan ke endpoint mock Bank, IASC/OJK, Komdigi + **Telegram Bot API**.
+2. **Sistem Biasa / Deterministik (Non-AI)** — Menghitung skor bahaya & countdown Golden Hour (`0–100`), mencocokkan nomor rekening/HP/domain palsu di **Supabase PostgreSQL** (`scam_registry`), menyusun file **PDF A4 resmi** dengan **`pdf-lib`**, serta mengantar laporan ke endpoint mock Bank, IASC/OJK, dan Komdigi.
 3. **Kamu (Manusia / Bosnya)** — Wajib memeriksa hasil bacaan AI, boleh mengoreksi & membuat ulang surat, dan memegang kendali penuh atas tombol **SETUJU & KIRIM SEKARANG** atau **BATALKAN**.
 
 ---
@@ -21,7 +21,6 @@ Dibangun sesuai arsitektur **3 Peran**:
   - Endpoint simulasi **Unit Anti-Fraud Bank** (`/api/mock/bank`)
   - Endpoint simulasi **IASC / OJK** (`/api/mock/iasc`)
   - Endpoint simulasi **Komdigi / Aduan Phishing** (`/api/mock/komdigi`)
-  - **Telegram Bot API** (pesan darurat NYATA ke keluarga / teman dekat saat env diisi!)
 - **Inbox Instansi (`/mock-inbox`) & Riwayat Kasus (`/riwayat`)**: Lihat seluruh laporan yang masuk dan tanda bukti pengiriman per tiket.
 - **Checklist Pemulihan Anti-Ketipu Kedua Kali**: Ganti password + 2FA, telepon call center resmi, waspada *recovery scam*, cabut sesi perangkat, dan simpan bukti asli.
 
@@ -35,7 +34,6 @@ Dibangun sesuai arsitektur **3 Peran**:
 | AI Utama (Multimodal) | Google Gemini Flash via `@google/genai` |
 | Database | Supabase (PostgreSQL) — otomatis fallback ke `.data/store.json` lokal jika env kosong |
 | Pembuat PDF | `pdf-lib` (server-side binary PDF, tanpa headless browser) |
-| Notifikasi Keluarga | Telegram Bot API |
 | Validasi Data | `zod` |
 
 ---
@@ -63,17 +61,13 @@ Salin `.env.example` menjadi `.env.local`:
 ```powershell
 Copy-Item .env.example .env.local
 ```
-- **Mode Demo Langsung Jalan**: Bahkan tanpa mengisi satu pun API key, seluruh alur (ekstraksi heuristik anti-ngarang, Buku Catatan Penipu lokal, kalkulator bahaya, PDF `pdf-lib`, persetujuan manusia, mock Bank/IASC/Komdigi, dan simulasi Telegram) **sudah bekerja penuh**.
+- **Mode Demo Langsung Jalan**: Bahkan tanpa mengisi satu pun API key, seluruh alur (ekstraksi heuristik anti-ngarang, Buku Catatan Penipu lokal, kalkulator bahaya, PDF `pdf-lib`, persetujuan manusia, dan mock Bank/IASC/Komdigi) **sudah bekerja penuh**.
 - **Aktifkan AI Nyata (Gemini Flash)**:
   - `GEMINI_API_KEY`: ambil di [Google AI Studio](https://aistudio.google.com/apikey)
 - **Aktifkan Database Supabase**:
   1. Buat proyek baru di [Supabase](https://supabase.com)
   2. Buka **SQL Editor** lalu jalankan seluruh isi file [`supabase/schema.sql`](supabase/schema.sql)
   3. Isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di `.env.local`
-- **Aktifkan Telegram Bot Nyata**:
-  1. Chat `@BotFather` di Telegram → `/newbot` → salin `TELEGRAM_BOT_TOKEN`
-  2. Kirim pesan `/start` ke bot buatanmu
-  3. Cari chat ID penerima lewat `@userinfobot` → isi `TELEGRAM_CHAT_ID`
 
 ### 4. Jalankan Server Pengembangan
 ```powershell
@@ -98,7 +92,7 @@ npm start
    - Jika bukti kurang jelas, agen akan berhenti di tahap **Perlu klarifikasi** dan meminta pelapor melengkapi data terlebih dahulu.
    - Jika bukti jelas, sistem menghitung **skor risiko & Golden Hour**, mencocokkan **Buku Catatan Penipu**, dan menyiapkan **draf surat laporan PDF**.
 4. Di langkah **Periksa**, cek data hasil AI dan draf surat. Koreksi bila ada angka yang keliru lalu klik **Simpan & buat ulang surat**.
-5. Di langkah **Setujui**, pilih kanal tujuan (**Unit anti-fraud bank**, **IASC / OJK**, **Komdigi**, dan/atau **Telegram keluarga**), centang pernyataan verifikasi, lalu klik **Setuju & kirim laporan**.
+5. Di langkah **Setujui**, pilih kanal tujuan (**Unit anti-fraud bank**, **IASC / OJK**, dan/atau **Komdigi**), centang pernyataan verifikasi, lalu klik **Setuju & kirim laporan**.
 6. Simpan **Nomor tiket**, unduh PDF resmi, cek tanda terima di `/mock-inbox` atau `/riwayat`, dan selesaikan **Checklist pemulihan**.
 
 ---
