@@ -173,7 +173,6 @@ export interface CaseBundle {
 
 export interface SystemHealthStatus {
   geminiConfigured: boolean;
-  groqConfigured: boolean;
   supabaseConfigured: boolean;
   telegramConfigured: boolean;
   activeAiLabel: string;

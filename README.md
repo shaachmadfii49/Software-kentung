@@ -3,7 +3,7 @@
 > *"Ini bukan chatbot curhat. Ini asisten darurat yang saat kamu baru ketipu langsung baca bukti, bikin laporan rapi, nunggu izin kamu, lalu otomatis ngirim laporan ke bank, instansi, dan keluarga sebelum uangmu keburu hilang."*
 
 Dibangun sesuai arsitektur **3 Peran**:
-1. **AI Agent (`@google/genai` Gemini Flash + fallback Groq)** — Membaca cerita panik & foto bukti (OCR/Vision), menyusun daftar kerja, berhenti & bertanya jika foto buram (anti-ngarang), dan merapikan isi surat laporan.
+1. **AI Agent (`@google/genai` Gemini Flash)** — Membaca cerita panik & foto bukti (OCR/Vision), menyusun daftar kerja, berhenti & bertanya jika foto buram (anti-ngarang), dan merapikan isi surat laporan.
 2. **Sistem Biasa / Deterministik (Non-AI)** — Menghitung skor bahaya & countdown Golden Hour (`0–100`), mencocokkan nomor rekening/HP/domain palsu di **Supabase PostgreSQL** (`scam_registry`), menyusun file **PDF A4 resmi** dengan **`pdf-lib`**, serta mengantar laporan ke endpoint mock Bank, IASC/OJK, Komdigi + **Telegram Bot API**.
 3. **Kamu (Manusia / Bosnya)** — Wajib memeriksa hasil bacaan AI, boleh mengoreksi & membuat ulang surat, dan memegang kendali penuh atas tombol **SETUJU & KIRIM SEKARANG** atau **BATALKAN**.
 
@@ -33,7 +33,6 @@ Dibangun sesuai arsitektur **3 Peran**:
 | --- | --- |
 | Framework & Bahasa | Next.js 15 (App Router) + TypeScript + Tailwind CSS |
 | AI Utama (Multimodal) | Google Gemini Flash via `@google/genai` |
-| AI Fallback | Groq API (`llama-4-scout` vision / `llama-3.3-70b-versatile`) |
 | Database | Supabase (PostgreSQL) — otomatis fallback ke `.data/store.json` lokal jika env kosong |
 | Pembuat PDF | `pdf-lib` (server-side binary PDF, tanpa headless browser) |
 | Notifikasi Keluarga | Telegram Bot API |
@@ -65,9 +64,8 @@ Salin `.env.example` menjadi `.env.local`:
 Copy-Item .env.example .env.local
 ```
 - **Mode Demo Langsung Jalan**: Bahkan tanpa mengisi satu pun API key, seluruh alur (ekstraksi heuristik anti-ngarang, Buku Catatan Penipu lokal, kalkulator bahaya, PDF `pdf-lib`, persetujuan manusia, mock Bank/IASC/Komdigi, dan simulasi Telegram) **sudah bekerja penuh**.
-- **Aktifkan AI Nyata (Gemini Flash + Groq Fallback)**:
+- **Aktifkan AI Nyata (Gemini Flash)**:
   - `GEMINI_API_KEY`: ambil di [Google AI Studio](https://aistudio.google.com/apikey)
-  - `GROQ_API_KEY`: ambil di [Groq Console](https://console.groq.com/keys)
 - **Aktifkan Database Supabase**:
   1. Buat proyek baru di [Supabase](https://supabase.com)
   2. Buka **SQL Editor** lalu jalankan seluruh isi file [`supabase/schema.sql`](supabase/schema.sql)

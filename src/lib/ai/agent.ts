@@ -164,8 +164,8 @@ function heuristicExtract(text: string, evidenceCount: number): ExtractedScamDat
     clarityScore,
     uncertainFields: Array.from(new Set(uncertainFields)),
     aiNotes:
-      evidenceCount > 0 && !process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY
-        ? "Mode Demo Lokal: Ekstraksi berjalan dari teks cerita. Isi GEMINI_API_KEY atau GROQ_API_KEY untuk pembacaan OCR/Vision gambar bukti otomatis."
+      evidenceCount > 0 && !process.env.GEMINI_API_KEY
+        ? "Mode Demo Lokal: Ekstraksi berjalan dari teks cerita. Isi GEMINI_API_KEY untuk pembacaan OCR/Vision gambar bukti otomatis."
         : blurryHint
           ? "Pelapor menyebut bukti buram/tidak lengkap. AI memilih berhenti dan bertanya terlebih dahulu daripada menebak."
           : "Ekstraksi heuristik lokal berhasil dijalankan.",
@@ -194,24 +194,6 @@ ATURAN ANTI-NGARANG (WAJIB):
    - clarityScore (number 0 sampai 1)
    - uncertainFields (array string dari nama field yang buram/meragukan/hilang)
    - aiNotes (string catatan jujur singkat dalam Bahasa Indonesia tentang kejelasan bukti)`;
-
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-
-/** Returns the assistant message text, or null when Groq answers with a non-OK status. */
-async function groqChat(body: Record<string, unknown>, timeoutMs: number): Promise<string | null> {
-  const res = await fetch(GROQ_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${getServerConfig().groqApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  if (!res.ok) return null;
-  const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  return json.choices?.[0]?.message?.content ?? "";
-}
 
 export async function analyzeEvidenceWithAI(
   userStory: string,
@@ -260,45 +242,11 @@ Ekstrak seluruh fakta secara jujur ke format JSON.`;
       const validated = ExtractedSchema.parse(extractJsonObject(response.text ?? ""));
       return finish(validated, `Gemini Flash (${cfg.geminiModel})`);
     } catch (err) {
-      console.warn("Gemini extraction failed, trying Groq fallback:", err);
+      console.warn("Gemini extraction failed, falling back to local heuristic:", err);
     }
   }
 
-  // 2. Fallback AI: Groq API (vision if image attached, else Llama 3.3 70B)
-  if (cfg.groqApiKey) {
-    try {
-      const images = evidenceFiles.filter((f) => f.mimeType.startsWith("image/"));
-      const model = images.length > 0 ? cfg.groqVisionModel : cfg.groqModel;
-
-      const userContent =
-        images.length > 0
-          ? [
-              { type: "text", text: userPrompt },
-              ...images.slice(0, 3).map((f) => ({ type: "image_url", image_url: { url: f.dataUrl } })),
-            ]
-          : userPrompt;
-
-      const content = await groqChat(
-        {
-          model,
-          temperature: 0.1,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: EXTRACTION_SYSTEM_PROMPT },
-            { role: "user", content: userContent },
-          ],
-        },
-        20000
-      );
-      if (content !== null) {
-        return finish(ExtractedSchema.parse(extractJsonObject(content)), `Groq Fallback (${model})`);
-      }
-    } catch (err) {
-      console.warn("Groq extraction failed, falling back to local heuristic:", err);
-    }
-  }
-
-  // 3. Offline / Demo Fallback
+  // 2. Offline / Demo Fallback
   return {
     data: heuristicExtract(userStory, evidenceFiles.length),
     provider: "Demo Lokal (Heuristik Anti-Ngarang)",
@@ -469,52 +417,25 @@ export async function draftReportNarrative(params: {
     .filter((line) => line !== null)
     .join("\n");
 
-  // Optionally polish prose via Gemini/Groq while injecting exact verified facts
-  if (!cfg.geminiApiKey && !cfg.groqApiKey) {
+  // Optionally polish prose via Gemini while injecting exact verified facts
+  if (!cfg.geminiApiKey) {
     return factualFallback;
   }
 
   const prompt = `Rapikan surat laporan pengaduan penipuan digital resmi berbahasa Indonesia (3-4 paragraf formal, padat, jelas, tanpa markdown/bintang, tanpa mengarang fakta baru). Gunakan HANYA fakta berikut:
 ${factualFallback}`;
 
-  if (cfg.geminiApiKey) {
-    try {
-      const ai = new GoogleGenAI({ apiKey: cfg.geminiApiKey });
-      const res = await ai.models.generateContent({
-        model: cfg.geminiModel,
-        contents: prompt,
-        config: { temperature: 0.2 },
-      });
-      const text = res.text?.trim();
-      if (text && text.length > 120) return text;
-    } catch {
-      // fall through
-    }
-  }
-
-  if (cfg.groqApiKey) {
-    try {
-      const text = (
-        await groqChat(
-          {
-            model: cfg.groqModel,
-            temperature: 0.2,
-            messages: [
-              {
-                role: "system",
-                content:
-                  "Kamu penulis surat resmi berbahasa Indonesia. Dilarang mengubah angka, nomor rekening, atau URL.",
-              },
-              { role: "user", content: prompt },
-            ],
-          },
-          12000
-        )
-      )?.trim();
-      if (text && text.length > 120) return text;
-    } catch {
-      // fall through
-    }
+  try {
+    const ai = new GoogleGenAI({ apiKey: cfg.geminiApiKey });
+    const res = await ai.models.generateContent({
+      model: cfg.geminiModel,
+      contents: prompt,
+      config: { temperature: 0.2 },
+    });
+    const text = res.text?.trim();
+    if (text && text.length > 120) return text;
+  } catch {
+    // fall through
   }
 
   return factualFallback;

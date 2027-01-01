@@ -11,9 +11,6 @@ export function getServerConfig() {
   return {
     geminiApiKey: env("GEMINI_API_KEY"),
     geminiModel: env("GEMINI_MODEL", "gemini-2.5-flash"),
-    groqApiKey: env("GROQ_API_KEY"),
-    groqModel: env("GROQ_MODEL", "llama-3.3-70b-versatile"),
-    groqVisionModel: env("GROQ_VISION_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct"),
     supabaseUrl,
     supabaseServiceRoleKey,
     telegramBotToken,
@@ -26,20 +23,13 @@ export function getServerConfig() {
 export function getSystemHealth(): SystemHealthStatus {
   const cfg = getServerConfig();
   const geminiConfigured = Boolean(cfg.geminiApiKey);
-  const groqConfigured = Boolean(cfg.groqApiKey);
 
-  let activeAiLabel = "Mode Demo Heuristik (isi GEMINI_API_KEY / GROQ_API_KEY)";
-  if (geminiConfigured && groqConfigured) {
-    activeAiLabel = `Gemini Flash (${cfg.geminiModel}) + Fallback Groq`;
-  } else if (geminiConfigured) {
-    activeAiLabel = `Gemini Flash (${cfg.geminiModel})`;
-  } else if (groqConfigured) {
-    activeAiLabel = `Groq (${cfg.groqModel})`;
-  }
+  const activeAiLabel = geminiConfigured
+    ? `Gemini Flash (${cfg.geminiModel})`
+    : "Mode Demo Heuristik (isi GEMINI_API_KEY)";
 
   return {
     geminiConfigured,
-    groqConfigured,
     supabaseConfigured: cfg.supabaseConfigured,
     telegramConfigured: cfg.telegramConfigured,
     activeAiLabel,

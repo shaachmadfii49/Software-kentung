@@ -32,7 +32,7 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const isLiveAi = Boolean(health?.geminiConfigured || health?.groqConfigured);
+  const isLiveAi = Boolean(health?.geminiConfigured);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -87,9 +87,7 @@ export function Navbar() {
           <span>
             {health
               ? isLiveAi
-                ? health.geminiConfigured
-                  ? "Gemini aktif"
-                  : "Groq aktif"
+                ? "Gemini aktif"
                 : "Mode demo lokal"
               : "Memuat"}
           </span>
